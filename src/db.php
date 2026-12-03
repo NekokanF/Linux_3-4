@@ -1,5 +1,5 @@
-// データベース接続部分
 <?php
+// データベース接続部分
 // db.phpで処理を行いその後gacha.phpにインクルード(require_once)で持ってくる
 $host = 'mysql';
 $dbname = 'gacha_db';
@@ -20,4 +20,6 @@ try {
 } catch (PDOException $e) {
     http_response_code(500);
     exit('Database connection failed');
+    //echo "DB Error" . $e->getMessage();
+    //exit;
 }

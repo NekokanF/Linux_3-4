@@ -1,16 +1,17 @@
-// ガチャの抽選部分
-<?php
 
-require_once 'db_php';
+<?php
+// ガチャの抽選部分
+
+require_once 'db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
 // 単発か10連かを受け取る
 $count = filter_input(INPUT_POST, 'count', FILTER_VALIDATE_INT);
 
-if (!inarray($count,[1,10],true)) {
+if (!in_array($count, [1, 10], true)) {
     http_response_code(400);
-    echo json_encode(['error' => ' Invalid count']);
+    echo json_encode(['error' => 'Invalid count']);
     exit;
 }
 
@@ -28,7 +29,7 @@ try {
     $rarities = $rarityStmt->fetchAll();
 
     $totalProbability = array_sum(
-        array_column($rarities,'probability')
+        array_column($rarities, 'probability')
     );
 
     if ($totalProbability !== 10000) {
@@ -60,7 +61,7 @@ try {
     for ($i = 0; $i < $count; $i++) {
 
         // レア度抽選
-        $random = random_int(1,$totalProbability);
+        $random = random_int(1, $totalProbability);
 
         $current = 0;
         $selectRarity = null;
@@ -68,16 +69,16 @@ try {
         foreach ($rarities as $rarity) {
             $current += (int)$rarity['probability'];
 
-            if ($random <= $current) { 
+            if ($random <= $current) {
                 $selectRarity = $rarity;
                 break;
             }
         }
 
         // 同じレア度のアイテムからランダム選択
-        $ratgetItems = $itemsMyRarity[$selectedRarity['id']];
+        $targetItems = $itemsByRarity[$selectRarity['id']];
 
-        $itemIndex = random_int(0,count($targetItems) - 1);
+        $itemIndex = random_int(0, count($targetItems) - 1);
 
         $selectedItem = $targetItems[$itemIndex];
 
@@ -85,21 +86,21 @@ try {
         $insertStmt = $pdo->prepare("
             INSERT INTO user_items
                 (user_id, item_id, quantity)
-            VALUES 
+            VALUES
                 (:user_id, :item_id, 1)
             ON DUPLICATE KEY UPDATE
                 quantity = quantity + 1
         ");
 
         $insertStmt->execute([
-            ':user_id' => $iserId,
+            ':user_id' => $userId,
             ':item_id' => $selectedItem['id']
         ]);
 
         $results[] = [
             'item_id' => $selectedItem['id'],
             'item_name' => $selectedItem['name'],
-            'rarity' => $selectedRarity['name']
+            'rarity' => $selectRarity['name']
         ];
     }
 
@@ -107,9 +108,9 @@ try {
 
     echo json_encode([
         'results' => $results
-    ],JSON_UNESCAPED_UNICODE);
+    ], JSON_UNESCAPED_UNICODE);
 
-    } catch (Throwable $e) {
+} catch (Throwable $e) {
 
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

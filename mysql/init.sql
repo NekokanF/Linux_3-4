@@ -21,7 +21,7 @@ CREATE TABLE user_items (
    item_id INT NOT NULL,
    quantity INT NOT NULL DEFAULT 0,
 
-   PRIMARY LEY (user_id,item_id),
+   PRIMARY KEY (user_id,item_id),
 
    FOREIGN KEY (user_id) REFERENCES users(id),
    FOREIGN KEY (item_id) REFERENCES items(id)
@@ -37,12 +37,11 @@ INSERT INTO rarities (name,probability) VALUES
 ('COMMON',6000),
 ('UNCOMMON',2500),
 ('RARE',1200),
-('EPIC',300),
+('EPIC',300);
 
 -- アイテム --
 INSERT INTO items (name,rarity_id) VALUES
-('コモン',1),
-('アンコモン',2),
-('レア',3),
-('エピック',4),
-
+('Common',1),
+('Uncommon',2),
+('Rare',3),
+('Epic',4);
